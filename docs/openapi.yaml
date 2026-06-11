@@ -1,0 +1,507 @@
+openapi: "3.0.3"
+
+info:
+  title: SWAPI - People and Films
+  description: >
+    A scoped subset of the Star Wars API (SWAPI) covering the People and Films
+    resources. All data is read-only and requires no authentication. Requests are
+    rate-limited to 10,000 per IP address per day.
+  version: "1.0.0"
+  license:
+    name: No license specified
+    url: https://swapi.py4e.com
+  contact:
+    name: SWAPI Support
+    url: https://swapi.py4e.com
+
+servers:
+  - url: https://swapi.py4e.com/api
+    description: Production server
+
+tags:
+  - name: People
+    description: People and characters in the Star Wars universe
+  - name: Films
+    description: Star Wars films
+
+paths:
+
+  /people/:
+    get:
+      tags:
+        - People
+      summary: Get all people
+      description: >
+        Returns a paginated list of all People resources. Supports case-insensitive
+        partial matching via the `search` query parameter on the `name` field.
+      operationId: getPeople
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/format"
+      responses:
+        "200":
+          description: Paginated list of people
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPeople"
+              example:
+                count: 82
+                next: "https://swapi.py4e.com/api/people/?page=2"
+                previous: null
+                results:
+                  - name: "Luke Skywalker"
+                    birth_year: "19 BBY"
+                    eye_color: "Blue"
+                    gender: "Male"
+                    hair_color: "Blond"
+                    height: "172"
+                    mass: "77"
+                    skin_color: "Fair"
+                    homeworld: "https://swapi.py4e.com/api/planets/1/"
+                    films:
+                      - "https://swapi.py4e.com/api/films/1/"
+                    species: []
+                    starships:
+                      - "https://swapi.py4e.com/api/starships/12/"
+                    vehicles:
+                      - "https://swapi.py4e.com/api/vehicles/14/"
+                    url: "https://swapi.py4e.com/api/people/1/"
+                    created: "2014-12-09T13:50:51.644000Z"
+                    edited: "2014-12-10T13:52:43.172000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /people/{id}/:
+    get:
+      tags:
+        - People
+      summary: Get a person by ID
+      description: Returns a single Person resource identified by its numeric ID.
+      operationId: getPersonById
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/format"
+      responses:
+        "200":
+          description: Person resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Person"
+              example:
+                name: "Luke Skywalker"
+                birth_year: "19 BBY"
+                eye_color: "Blue"
+                gender: "Male"
+                hair_color: "Blond"
+                height: "172"
+                mass: "77"
+                skin_color: "Fair"
+                homeworld: "https://swapi.py4e.com/api/planets/1/"
+                films:
+                  - "https://swapi.py4e.com/api/films/1/"
+                species: []
+                starships:
+                  - "https://swapi.py4e.com/api/starships/12/"
+                vehicles:
+                  - "https://swapi.py4e.com/api/vehicles/14/"
+                url: "https://swapi.py4e.com/api/people/1/"
+                created: "2014-12-09T13:50:51.644000Z"
+                edited: "2014-12-10T13:52:43.172000Z"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /people/schema/:
+    get:
+      tags:
+        - People
+      summary: Get JSON schema for People
+      description: Returns the JSON Schema definition for the People resource.
+      operationId: getPeopleSchema
+      responses:
+        "200":
+          description: JSON Schema definition for the People resource
+          content:
+            application/json:
+              schema:
+                type: object
+                description: JSON Schema object describing the People resource attributes and their types.
+
+  /films/:
+    get:
+      tags:
+        - Films
+      summary: Get all films
+      description: >
+        Returns a paginated list of all Film resources. Supports case-insensitive
+        partial matching via the `search` query parameter on the `title` field.
+      operationId: getFilms
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/format"
+      responses:
+        "200":
+          description: Paginated list of films
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedFilms"
+              example:
+                count: 6
+                next: null
+                previous: null
+                results:
+                  - title: "A New Hope"
+                    episode_id: 4
+                    opening_crawl: "It is a period of civil war..."
+                    director: "George Lucas"
+                    producer: "Gary Kurtz, Rick McCallum"
+                    release_date: "1977-05-25"
+                    characters:
+                      - "https://swapi.py4e.com/api/people/1/"
+                    planets:
+                      - "https://swapi.py4e.com/api/planets/1/"
+                    starships:
+                      - "https://swapi.py4e.com/api/starships/2/"
+                    vehicles:
+                      - "https://swapi.py4e.com/api/vehicles/4/"
+                    species:
+                      - "https://swapi.py4e.com/api/species/1/"
+                    url: "https://swapi.py4e.com/api/films/1/"
+                    created: "2014-12-10T14:23:31.880000Z"
+                    edited: "2014-12-12T11:24:39.858000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /films/{id}/:
+    get:
+      tags:
+        - Films
+      summary: Get a film by ID
+      description: Returns a single Film resource identified by its numeric ID.
+      operationId: getFilmById
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/format"
+      responses:
+        "200":
+          description: Film resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Film"
+              example:
+                title: "A New Hope"
+                episode_id: 4
+                opening_crawl: "It is a period of civil war..."
+                director: "George Lucas"
+                producer: "Gary Kurtz, Rick McCallum"
+                release_date: "1977-05-25"
+                characters:
+                  - "https://swapi.py4e.com/api/people/1/"
+                planets:
+                  - "https://swapi.py4e.com/api/planets/1/"
+                starships:
+                  - "https://swapi.py4e.com/api/starships/2/"
+                vehicles:
+                  - "https://swapi.py4e.com/api/vehicles/4/"
+                species:
+                  - "https://swapi.py4e.com/api/species/1/"
+                url: "https://swapi.py4e.com/api/films/1/"
+                created: "2014-12-10T14:23:31.880000Z"
+                edited: "2014-12-12T11:24:39.858000Z"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /films/schema/:
+    get:
+      tags:
+        - Films
+      summary: Get JSON schema for Films
+      description: Returns the JSON Schema definition for the Films resource.
+      operationId: getFilmsSchema
+      responses:
+        "200":
+          description: JSON Schema definition for the Films resource
+          content:
+            application/json:
+              schema:
+                type: object
+                description: JSON Schema object describing the Films resource attributes and their types.
+
+components:
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: The numeric ID of the resource.
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+
+    search:
+      name: search
+      in: query
+      required: false
+      description: Case-insensitive partial match filter. Searchable fields vary by resource type.
+      schema:
+        type: string
+      example: luke
+
+    format:
+      name: format
+      in: query
+      required: false
+      description: Response encoding format. Use `wookiee` for Wookiee-encoded responses. Defaults to `json`.
+      schema:
+        type: string
+        enum:
+          - json
+          - wookiee
+      example: json
+
+  responses:
+    NotFound:
+      description: The requested resource was not found.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Not found"
+
+    BadRequest:
+      description: The request was invalid. Check query parameter values.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Invalid format value"
+
+  schemas:
+
+    Person:
+      type: object
+      description: A person or character in the Star Wars universe.
+      properties:
+        name:
+          type: string
+          description: The name of this person.
+          example: "Luke Skywalker"
+        birth_year:
+          type: string
+          description: >
+            The birth year of the person, using the in-universe standard of BBY (Before the
+            Battle of Yavin) or ABY (After the Battle of Yavin). The Battle of Yavin occurs
+            at the end of Star Wars Episode IV: A New Hope.
+          example: "19 BBY"
+        eye_color:
+          type: string
+          description: >
+            The eye color of this person. Will be "unknown" if not known or
+            "n/a" if the person does not have eyes.
+          example: "Blue"
+        gender:
+          type: string
+          description: >
+            The gender of this person. Either "Male", "Female", "unknown",
+            or "n/a" if the person does not have a gender.
+          example: "Male"
+        hair_color:
+          type: string
+          description: >
+            The hair color of this person. Will be "unknown" if not known or
+            "n/a" if the person does not have hair.
+          example: "Blond"
+        height:
+          type: string
+          description: The height of the person in centimeters.
+          example: "172"
+        mass:
+          type: string
+          description: The mass of the person in kilograms.
+          example: "77"
+        skin_color:
+          type: string
+          description: The skin color of this person.
+          example: "Fair"
+        homeworld:
+          type: string
+          format: uri
+          description: URL of the planet resource for this person's homeworld.
+          example: "https://swapi.py4e.com/api/planets/1/"
+        films:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of film resource URLs that this person has appeared in.
+        species:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of species resource URLs that this person belongs to.
+        starships:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of starship resource URLs that this person has piloted.
+        vehicles:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of vehicle resource URLs that this person has piloted.
+        url:
+          type: string
+          format: uri
+          description: The hypermedia URL of this resource.
+          example: "https://swapi.py4e.com/api/people/1/"
+        created:
+          type: string
+          format: date-time
+          description: The ISO 8601 date-time when this resource was created.
+          example: "2014-12-09T13:50:51.644000Z"
+        edited:
+          type: string
+          format: date-time
+          description: The ISO 8601 date-time when this resource was last edited.
+          example: "2014-12-10T13:52:43.172000Z"
+
+    Film:
+      type: object
+      description: A Star Wars film.
+      properties:
+        title:
+          type: string
+          description: The title of this film.
+          example: "A New Hope"
+        episode_id:
+          type: integer
+          description: The episode number of this film.
+          example: 4
+        opening_crawl:
+          type: string
+          description: The opening paragraphs at the beginning of this film.
+          example: "It is a period of civil war..."
+        director:
+          type: string
+          description: The name of the director of this film.
+          example: "George Lucas"
+        producer:
+          type: string
+          description: The name(s) of the producer(s) of this film. Comma-separated.
+          example: "Gary Kurtz, Rick McCallum"
+        release_date:
+          type: string
+          format: date
+          description: The ISO 8601 release date of this film in the country of original release.
+          example: "1977-05-25"
+        characters:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of people resource URLs that appear in this film.
+        planets:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of planet resource URLs that appear in this film.
+        starships:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of starship resource URLs that appear in this film.
+        vehicles:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of vehicle resource URLs that appear in this film.
+        species:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: An array of species resource URLs that appear in this film.
+        url:
+          type: string
+          format: uri
+          description: The hypermedia URL of this resource.
+          example: "https://swapi.py4e.com/api/films/1/"
+        created:
+          type: string
+          format: date-time
+          description: The ISO 8601 date-time when this resource was created.
+          example: "2014-12-10T14:23:31.880000Z"
+        edited:
+          type: string
+          format: date-time
+          description: The ISO 8601 date-time when this resource was last edited.
+          example: "2014-12-12T11:24:39.858000Z"
+
+    PaginatedPeople:
+      type: object
+      description: Paginated list of People resources.
+      properties:
+        count:
+          type: integer
+          description: Total number of people resources available.
+          example: 82
+        next:
+          type: string
+          format: uri
+          nullable: true
+          description: URL of the next page, or `null` if this is the last page.
+          example: "https://swapi.py4e.com/api/people/?page=2"
+        previous:
+          type: string
+          format: uri
+          nullable: true
+          description: URL of the previous page, or `null` if this is the first page.
+          example: null
+        results:
+          type: array
+          description: List of people on this page.
+          items:
+            $ref: "#/components/schemas/Person"
+
+    PaginatedFilms:
+      type: object
+      description: Paginated list of Film resources.
+      properties:
+        count:
+          type: integer
+          description: Total number of film resources available.
+          example: 6
+        next:
+          type: string
+          format: uri
+          nullable: true
+          description: URL of the next page, or `null` if this is the last page.
+          example: null
+        previous:
+          type: string
+          format: uri
+          nullable: true
+          description: URL of the previous page, or `null` if this is the first page.
+          example: null
+        results:
+          type: array
+          description: List of films on this page.
+          items:
+            $ref: "#/components/schemas/Film"
