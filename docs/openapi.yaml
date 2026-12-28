@@ -77,8 +77,8 @@ paths:
                     url: "https://swapi.py4e.com/api/people/1/"
                     created: "2014-12-09T13:50:51.644000Z"
                     edited: "2014-12-20T21:17:56.891000Z"
-        "400":
-          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /people/{id}/:
     get:
@@ -127,7 +127,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
-  /people/schema/:
+  /people/schema:
     get:
       tags:
         - People
@@ -220,8 +220,8 @@ paths:
                     url: "https://swapi.py4e.com/api/films/1/"
                     created: "2014-12-10T14:23:31.880000Z"
                     edited: "2014-12-20T19:49:45.256000Z"
-        "400":
-          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /films/{id}/:
     get:
@@ -296,7 +296,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
-  /films/schema/:
+  /films/schema:
     get:
       tags:
         - Films
@@ -359,7 +359,7 @@ components:
 
   responses:
     NotFound:
-      description: The requested resource was not found.
+      description: The resource, page, or format was not found.
       content:
         application/json:
           schema:
@@ -368,17 +368,6 @@ components:
               detail:
                 type: string
                 example: "Not found"
-
-    BadRequest:
-      description: The request was invalid. Check query parameter values.
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              detail:
-                type: string
-                example: "Invalid format value"
 
   schemas:
 
