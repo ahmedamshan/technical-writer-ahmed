@@ -27,11 +27,11 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}button:hover:
 h1{font-size:clamp(34px,4.6vw,50px);line-height:1.05}.top p{margin:10px 0 0}
 #steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
 #steps li::before{content:"";display:block;height:6px;margin-bottom:7px;background:var(--line)}#steps li{font-size:15px;line-height:1.3;color:var(--soft)}
-#steps li b{display:block;color:var(--ink);font-weight:600}#steps .now::before{background:linear-gradient(90deg,var(--red) 50%,var(--line) 50%)}#steps .full::before{background:var(--red)}#steps .done::before{background:var(--bluetext)}
+#steps button{display:block;width:100%;min-height:44px;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;text-align:start;vertical-align:top}#steps button b{color:var(--bluetext);text-decoration:underline;text-underline-offset:3px}.skip{margin:22px 0 0}.skip button{border-color:var(--line);font-weight:400}.soft{color:var(--soft)}#steps li b{display:block;font-weight:600}#steps .now::before{background:linear-gradient(90deg,var(--red) 50%,var(--line) 50%)}#steps .full::before{background:var(--red)}#steps .done::before{background:var(--bluetext)}
 @media(max-width:760px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <header class="band top"><div class="in">
-<div><h1>Read a REST API</h1><p>Five skills and a final challenge, in about 15 minutes. Each answer decides what you see next.</p></div>
+<div><h1>Read a REST API</h1><p>Five skills and a final challenge, in about 15 minutes. Work through them in order, or select any skill to open it.</p></div>
 <ol id="steps" aria-label="Lesson progress"></ol>
 </div></header>
 
@@ -87,7 +87,7 @@ footer{font-size:15px;color:var(--soft)}
 <li><b>Refresh, only if needed</b>A wrong answer brings a short explanation and a new question. A right answer skips both.</li>
 <li><b>Practice</b>The learner sends requests to a simulated API until one works. Feedback responds to the request they sent.</li>
 <li><b>Final challenge</b>One problem combines several skills, with no hints.</li>
-<li><b>Review</b>Only the skills that needed help come back, with new questions and tasks.</li></ol></div>
+<li><b>Review</b>Skills that needed help come back with new questions and tasks. Skipped skills come back too.</li></ol></div>
 <div><h2>Your path so far</h2><ol id="log"></ol><p id="over"><button id="restart">Start over</button></p></div>
 </div></section>
 <footer class="band"><div class="in"><p>A learning prototype by Ahmed Amshan, built with Claude. The console works offline with sample data saved from <a href="https://swapi.py4e.com/">swapi.py4e.com</a>, a free copy of the Star Wars API, and records are shortened. Your progress is saved only in this browser. This is not an official Star Wars product. Read the <a href="https://github.com/ahmedamshan/technical-writer-ahmed/wiki/SWAPI-API-Overview-Document">API documentation behind the lesson</a> or see the <a href="https://github.com/ahmedamshan/technical-writer-ahmed/wiki">full portfolio</a>.</p></div></footer>
@@ -226,26 +226,28 @@ function figure(){const p=parts($('path').value),on=S.phase=='end'||S.phase=='fi
 function answer(){const r=S.sent==null?null:call(S.sent),s=$('status');s.className=r&&r.status>=300?'bad':'';
  s.textContent=!r?'':{0:'Not in this sample',200:'200 OK',301:'301 Moved Permanently',404:'404 Not Found'}[r.status];
  $('body').textContent=r&&r.body?JSON.stringify(r.body,null,2):'';$('note').textContent=r?r.note:'Type a path and send it. The diagram takes your request apart as you type. Press the up arrow key for earlier requests.'}
-function quiz(q,title){const x=S.pick;return where()+`<h2 tabindex="-1">${title}</h2><p>${q[0]}</p><div class="opts">${q[1].map((a,i)=>{const m=x==null?'':a[1]?'right':i==x?'wrong':'';return `<button data-a="${i}" class="${m}" ${x==null?'':'disabled'}><span>${a[0]}</span>${m?`<small>${m=='right'?(i==x?'Correct':'Correct answer'):'Your answer'}</small>`:''}</button>`}).join('')}</div>`}
+function quiz(q,title){const x=S.pick;return where()+`<h2 tabindex="-1">${title}</h2><p>${q[0]}</p>${x==null?'<p class="soft">Select an answer to continue.</p>':''}<div class="opts">${q[1].map((a,i)=>{const m=x==null?'':a[1]?'right':i==x?'wrong':'';return `<button data-a="${i}" class="${m}" ${x==null?'':'disabled'}><span>${a[0]}</span>${m?`<small>${m=='right'?(i==x?'Correct':'Correct answer'):'Your answer'}</small>`:''}</button>`}).join('')}</div>`}
 const where=()=>`<p class="at">${S.st[S.k].rev?'Review':'Skill '+(S.k+1)+' of '+N}: ${S.phase=='task'?'practice':S.phase=='retry'?'new question':'question'}</p>`;
 const doc=k=>`<p>From the documentation: <a href="${W+k.doc[1]}">${k.doc[0]}</a></p>`;
+const nextName=()=>!lastSkill()?K[S.queue[S.queue.indexOf(S.k)+1]].name:S.fin.best?'your results':'final challenge';
 const lastSkill=()=>S.queue.indexOf(S.k)==S.queue.length-1;
 function task(){const k=K[S.k],s=S.st[S.k];let h='';
  if(S.phase=='check'||S.phase=='retry'){const first=S.phase=='check',q=quizOf();h=quiz(q,k.name);
   if(S.pick!=null){const a=q[1][S.pick];h+=`<div class="say"><p>${a[2]}</p>${a[1]?'':(first?`<p>${k.re}</p>`:'')+doc(k)}</div><button class="go" data-n="${a[1]||!first?'task':'retry'}">${a[1]||!first?'Try it yourself':'Try a new question'}</button>`}}
  if(S.phase=='task'){const t=taskOf();h=where()+`<h2 tabindex="-1">${k.name}: your turn</h2><p>${t[0]}</p>`;
   if(s.hints)h+=`<ol class="hints">${t[1].slice(0,s.hints).map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  h+=s.done?'<p><b>Solved.</b></p>':'<p>Type your request in the <b>Path</b> box, and then select <b>Send GET request</b>.</p>'+(s.hints<3?`<div class="row"><button data-n="hint">Show ${s.hints?'another':'a'} hint</button></div>`:'')}
+  h+=s.done?'<p><b>Solved.</b></p>'+(S.msg?'':`<div class="row"><button class="go" data-n="next">Next: ${nextName()}</button><button data-n="again">Practice again</button></div>`):'<p>Type your request in the <b>Path</b> box, and then select <b>Send GET request</b>.</p>'+(s.hints<3?`<div class="row"><button data-n="hint">Show ${s.hints?'another':'a'} hint</button></div>`:'')}
+ if(!['final','end'].includes(S.phase)&&!s.done)h+=`<p class="skip"><button data-n="next" data-skip="1">Skip to: ${nextName()}</button></p>`;
  if(S.phase=='final'){const f=F[S.fin.n%F.length];h=`<h2 tabindex="-1">Final challenge</h2><p>What’s the population of ${f[0]}’s home planet?</p><p>You don’t have an ID this time, and there are no hints. Use the console as often as you need to, and then enter the number.</p><form id="af"><label for="ans">Population</label><div class="ans"><input id="ans" inputmode="numeric" autocomplete="off" value="${esc(S.fin.ans)}"><button class="go">Check answer</button></div></form>${S.fin.msg?`<div class="say"><p>${S.fin.msg}</p></div>`:''}`}
- if(S.phase=='end'){const w=S.st.flatMap((x,i)=>x.help?[i]:[]),n=N-w.length;
-  h=`<h2 tabindex="-1">You finished the final challenge${w.length?'':', with every skill on your own'}</h2><p>${S.fin.best?`It took you ${S.fin.best} request${S.fin.best>1?'s':''}. The shortest route is two: search for the name, and then follow the ${c('homeworld')} link.`:''}</p><ul class="res">${K.map((x,i)=>`<li><b>${x.name}</b><span class="${S.st[i].help?'sup':'own'}">${S.st[i].help?'With help':'On your own'}</span></li>`).join('')}</ul><div class="row">${w.length?`<button class="go" data-n="review">Review ${w.length==1?'one skill':w.length+' skills'}</button>`:''}<button data-n="another">Try another challenge</button><button data-n="copy">${copied||'Copy results'}</button></div>`}
+ if(S.phase=='end'){const w=S.st.flatMap((x,i)=>x.help||!x.done?[i]:[]);
+  h=`<h2 tabindex="-1">You finished the final challenge${w.length?'':', with every skill on your own'}</h2><p>${S.fin.best?`It took you ${S.fin.best} request${S.fin.best>1?'s':''}. The shortest route is two: search for the name, and then follow the ${c('homeworld')} link.`:''}</p><ul class="res">${K.map((x,i)=>`<li><b>${x.name}</b><span class="${S.st[i].help||!S.st[i].done?'sup':'own'}">${!S.st[i].done?'Not finished':S.st[i].help?'With help':'On your own'}</span></li>`).join('')}</ul><div class="row">${w.length?`<button class="go" data-n="review">Practice ${w.length==1?'one skill':w.length+' skills'}</button>`:''}<button data-n="another">Try another challenge</button><button data-n="copy">${copied||'Copy results'}</button></div>`}
  $('task').innerHTML=h}
 function coach(){const s=S.st[S.k];let h='';
- if(S.phase=='task'&&S.msg)h=`<div class="say${s.done?' won':''}"><p>${s.done?'<b>Correct.</b> ':'<b>Not yet.</b> '}${S.msg}</p></div>`+(s.done?`<button class="go" data-n="next">${!lastSkill()?'Next: '+K[S.queue[S.queue.indexOf(S.k)+1]].name:S.fin.best?'See your results':'Next: final challenge'}</button>`:'');
+ if(S.phase=='task'&&S.msg)h=`<div class="say${s.done?' won':''}"><p>${s.done?'<b>Correct.</b> ':'<b>Not yet.</b> '}${S.msg}</p></div>`+(s.done?`<button class="go" data-n="next">Next: ${nextName()}</button>`:'');
  if((S.phase=='check'||S.phase=='retry')&&S.sent!=null)h=`<div class="say"><p>You can explore here at any time. To move on, ${S.pick==null?'answer the question':'select the red button under the question'}.</p></div><button data-n="back">Go to the question</button>`;
  if(S.phase=='final'&&S.sent!=null)h='<div class="say"><p>When you’ve found the population, enter it to finish.</p></div><button class="go" data-n="enter">Enter your answer</button>';
  $('coach').innerHTML=h}
-function steps(){$('steps').innerHTML=K.map((k,i)=>{const s=S.st[i],now=S.k==i&&!['end','final'].includes(S.phase);return `<li class="${now?(S.phase=='task'?'now full':'now'):s.done?'done':''}" ${now?'aria-current="step"':''}><b>${k.name}</b>${now?(S.phase=='task'?'Practice':'Question'):s.done?(s.help?'With help':'On your own'):'To do'}</li>`}).join('')+`<li class="${S.phase=='final'?'now full':S.fin.best?'done':''}" ${S.phase=='final'?'aria-current="step"':''}><b>Final challenge</b>${S.phase=='final'?'Now':S.fin.best?'Solved':'To do'}</li>`}
+function steps(){$('steps').innerHTML=K.map((k,i)=>{const s=S.st[i],now=S.k==i&&!['end','final'].includes(S.phase);return `<li class="${now?(S.phase=='task'?'now full':'now'):s.done?'done':''}" ${now?'aria-current="step"':''}><button data-k="${i}"><b>${k.name}</b>${now?(S.phase=='task'?'Practice':'Question'):s.done?(s.help?'With help':'On your own'):'To do'}</button></li>`}).join('')+`<li class="${S.phase=='final'?'now full':S.fin.best?'done':''}" ${S.phase=='final'?'aria-current="step"':''}><button data-k="${N}"><b>Final challenge</b>${S.phase=='final'?'Now':S.fin.best?'Solved':'To do'}</button></li>`}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function draw(){steps();figure();task();coach();answer();$('log').innerHTML=S.log.length?S.log.map(x=>`<li>${x}</li>`).join(''):'<li>Answer the first question, and each decision that the lesson makes appears here.</li>';$('over').hidden=!S.log.length;save()}
 function go(k){S.k=k;S.phase='check';S.pick=null;S.msg=null;S.seen=[];S.sent=null}
@@ -260,14 +262,19 @@ const act=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  const n=b.dataset.n;if(!n)return;
  if(n=='back'){head();return}
  if(n=='enter'){show($('task'),'start');$('ans').focus({preventScroll:true});return}
- if(n=='copy'){const t='Read a REST API: my results\n'+K.map((k,i)=>'- '+k.name+': '+(S.st[i].help?'with help':'on my own')).join('\n')+'\n- Final challenge: solved in '+S.fin.best+' requests';
+ if(n=='copy'){const t='Read a REST API: my results\n'+K.map((k,i)=>'- '+k.name+': '+(!S.st[i].done?'not finished':S.st[i].help?'with help':'on my own')).join('\n')+'\n- Final challenge: solved in '+S.fin.best+' requests';
   try{await navigator.clipboard.writeText(t);copied='Copied'}catch{copied='Copying is blocked here'}task();$('task').querySelector('[data-n=copy]').focus();copied='';return}
  if(n=='retry'||n=='task'){S.phase=n;S.pick=null;S.msg=null;S.sent=null}
  if(n=='hint'){s.hints++;s.help=true;log('hint '+s.hints+' of 3 was shown.');draw();($('task').querySelector('[data-n]')||$('path')).focus();return}
+ if(n=='again'){S.st[S.k]={...blank(),rev:!s.rev};go(S.k)}
+ if(b.dataset.skip)log('skipped for now.');
  if(n=='next'){if(!lastSkill())go(S.queue[S.queue.indexOf(S.k)+1]);else if(S.fin.best)S.phase='end';else final()}
- if(n=='review'){S.queue=S.st.flatMap((x,i)=>x.help?[i]:[]);S.queue.forEach(i=>S.st[i]={...blank(),rev:true});go(S.queue[0]);S.log.push('Review started, with new questions for only the skills that needed help.')}
+ if(n=='review'){S.queue=S.st.flatMap((x,i)=>x.help||!x.done?[i]:[]);S.queue.forEach(i=>S.st[i]={...blank(),rev:S.st[i].done});go(S.queue[0]);S.log.push('Review started, with only the skills that needed help or weren’t finished.')}
  if(n=='another'){S.fin.n++;final()}
  draw();head()};
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,same=S.phase!='end'&&(k==N?S.phase=='final':S.phase!='final'&&k==S.k);
+ if(!same){if(k==N){if(S.fin.best)S.fin.n++;S.queue=[...K.keys()];S.k=N-1;final()}else{if(!S.queue.includes(k))S.queue=[...K.keys()];go(k);if(S.st[k].done)S.phase='task'}draw()}
+ $('task').querySelector('h2').focus({preventScroll:true});show($('task'),'start')});
 $('task').addEventListener('click',act);$('coach').addEventListener('click',act);
 $('task').addEventListener('input',e=>{if(e.target.id=='ans'){S.fin.ans=e.target.value;save()}});
 $('task').addEventListener('submit',e=>{e.preventDefault();const f=F[S.fin.n%F.length],v=S.fin.ans.replace(/[\s,._]/g,'');
