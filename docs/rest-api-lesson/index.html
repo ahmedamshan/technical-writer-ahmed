@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read a REST API</title>
+<meta name="claude:search" content="A short adaptive lesson that teaches five REST API skills with the Star Wars API: building a path, searching, paging, following links, and diagnosing a 404. The learner answers a question, gets feedback matched to the answer, practices in a simulated request console, and takes a final challenge. A large blue diagram takes the current request apart. Also known as an adaptive quiz, interactive tutorial or API sandbox.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#eceff4);--soft:light-dark(#4b5261,#a9b2c1);--line:light-dark(#c9ced8,#38404d);--blue:light-dark(#0b4f8a,#0c4373);--bluetext:light-dark(#0b4f8a,#8cc3f3);--red:#c1121f;--redtext:light-dark(#b00f1b,#ff8f97);--panel:light-dark(#eaf1f8,#17202b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.12;margin:0;text-wrap:balance}h2{font-size:27px}h3{font-size:20px}p{margin:0 0 12px;max-width:66ch}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,monospace}code{font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--bluetext)}
+.band{padding:clamp(24px,3.4vw,48px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button{font:600 16px/1.3 Literata,Georgia,serif;min-height:44px;padding:9px 18px;border-radius:4px;border:1.5px solid var(--bluetext);background:transparent;color:var(--bluetext);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}button:hover:enabled{filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--redtext);outline-offset:2px}[tabindex="-1"]:focus{outline:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding-bottom:22px}.top .in{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1{font-size:clamp(34px,4.6vw,50px);line-height:1.05}.top p{margin:10px 0 0}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
+#steps li{border-top:5px solid var(--line);padding-top:7px;font-size:15px;line-height:1.3;color:var(--soft)}
+#steps li b{display:block;color:var(--ink);font-weight:600}#steps .now{border-color:var(--red)}#steps .done{border-color:var(--bluetext)}
+@media(max-width:760px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header class="band top"><div class="in">
+<div><h1>Read a REST API</h1><p>Five skills and a final challenge, in about 15 minutes. Each answer decides what you see next.</p></div>
+<ol id="steps" aria-label="Lesson progress"></ol>
+</div></header>
+
+<style>
+.fig{background:var(--blue);color:#fff;padding-block:clamp(26px,3.6vw,50px)}
+#url{display:flex;gap:0 6px;align-items:flex-start}
+#url>div{flex:0 1 auto}#url>div:first-child{flex:none}#url .seg{display:block;width:fit-content;max-width:100%;font:600 clamp(17px,2.75vw,38px)/1.25 "IBM Plex Mono",Consolas,monospace;padding:5px 8px;border-radius:3px;overflow-wrap:anywhere}
+#url .on .seg{background:#fff;color:#0b4f8a}
+#url .call{margin:0 8px;padding:20px 12px 0 0;position:relative;font-size:16px;line-height:1.4;max-width:270px}
+#url .call::before{content:"";position:absolute;left:6px;top:2px;height:15px;border-left:2px solid #fff}
+#url .call b{display:block}
+@media(max-width:640px){#url{flex-direction:column;gap:14px}#url .call{padding-top:18px;max-width:none}#url .seg{font-size:21px}}
+</style>
+<section class="band fig" aria-label="The parts of the current request"><div class="in"><div id="url"></div></div></section>
+
+<style>
+.work .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+@media(max-width:860px){.work .in{grid-template-columns:minmax(0,1fr)}}
+#task h2{margin-bottom:12px}.opts{display:grid;gap:9px;margin:16px 0}
+.opts button{text-align:start;border-color:var(--line);color:var(--ink);font-weight:400;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.opts button:hover:enabled{border-color:var(--bluetext);background:var(--panel)}.opts button:disabled{cursor:default;opacity:1;color:var(--soft)}
+.opts .right{border:2px solid var(--bluetext);color:var(--ink)}.opts .wrong{border:2px solid var(--redtext);color:var(--ink)}.opts small{font-size:14px;font-weight:600}.right small{color:var(--bluetext)}.wrong small{color:var(--redtext)}
+.say{background:var(--panel);padding:16px 18px;border-radius:4px;margin:16px 0}.say p:last-child{margin:0}
+.ans{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.ans input{flex:1 1 180px;font:16px Literata,Georgia,serif;min-height:44px;padding:9px 12px;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:10px}.hints{padding-inline-start:22px;margin:14px 0}.hints li{margin-bottom:6px}
+.res{list-style:none;padding:0;margin:18px 0}.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 0;border-top:1.5px solid var(--line)}.res span{color:var(--soft);font-size:15px}.res .own{color:var(--bluetext);font-weight:600}.res .sup{color:var(--redtext);font-weight:600}
+form label{display:block;font-weight:600;margin:14px 0 6px}.field{display:flex;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);overflow:hidden}
+.field span{padding:11px 0 11px 12px;color:var(--soft);font-size:15px;white-space:nowrap}.field input{flex:1;border:0;background:transparent;color:var(--ink);font:600 16px "IBM Plex Mono",Consolas,monospace;padding:11px 10px 11px 2px;min-height:44px}.field input:focus{outline:0}.field:focus-within{outline:3px solid var(--redtext);outline-offset:2px}
+form .row{margin-top:10px}#status{font-weight:600;margin:18px 0 6px}#status.bad{color:var(--redtext)}
+#body{background:var(--panel);padding:14px;border-radius:4px;font-size:14px;line-height:1.5;margin:0;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#body:empty{display:none}#note{font-size:15px;color:var(--soft);margin-top:10px}
+</style>
+<main class="band work"><div class="in">
+<section id="task" aria-live="polite"></section>
+<section aria-labelledby="ch"><h2 id="ch">Request console</h2>
+<form id="f"><label for="path">Path</label>
+<div class="field"><span class="mono">/api/</span><input id="path" value="people/" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="note"></div>
+<div class="row"><button class="go" id="send">Send GET request</button><button type="button" id="clear">Clear</button></div></form>
+<p id="status" role="status"></p><pre id="body" tabindex="0" aria-label="Response body"></pre><p id="note"></p>
+</section>
+</div></main>
+
+<style>
+.how{background:var(--panel)}.how .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px)}.how h2{margin-bottom:14px}
+.flow{list-style:none;padding:0;margin:0}.flow li{padding:0 0 18px 26px;border-inline-start:4px solid var(--bluetext);position:relative;margin-inline-start:8px}.flow li:last-child{border-color:transparent;padding-bottom:0}
+.flow li::before{content:"";position:absolute;left:-11px;top:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--bluetext)}.flow b{display:block}
+#log{padding-inline-start:22px;margin:0}#log li{margin-bottom:9px}#over{margin:18px 0 0}
+@media(max-width:860px){.how .in{grid-template-columns:minmax(0,1fr)}}
+footer{font-size:15px;color:var(--soft)}
+</style>
+<section class="band how"><div class="in">
+<div><h2>How the lesson adapts</h2><ol class="flow">
+<li><b>Check</b>One question per skill. Every wrong option matches a common mistake, so the feedback can address that mistake.</li>
+<li><b>Refresh, only if needed</b>A wrong answer brings a short explanation and a new question. A right answer skips both.</li>
+<li><b>Practice</b>The learner sends requests to a simulated API until one works. Feedback responds to the request they sent.</li>
+<li><b>Final challenge</b>One problem combines several skills, with no hints.</li>
+<li><b>Review</b>Only the skills that needed help come back, with new questions and tasks.</li></ol></div>
+<div><h2>Your path so far</h2><ol id="log"></ol><p id="over"><button id="restart">Start over</button></p></div>
+</div></section>
+<footer class="band"><div class="in"><p>A learning prototype by Ahmed Amshan, built with Claude. The console works offline with sample data saved from <a href="https://swapi.py4e.com/">swapi.py4e.com</a>, a free copy of the Star Wars API, and records are shortened. Your progress is saved only in this browser. This is not an official Star Wars product. Read the <a href="https://github.com/ahmedamshan/technical-writer-ahmed/wiki/SWAPI-API-Overview-Document">API documentation behind the lesson</a> or see the <a href="https://github.com/ahmedamshan/technical-writer-ahmed/wiki">full portfolio</a>.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),B='https://swapi.py4e.com/api/',W='https://github.com/ahmedamshan/technical-writer-ahmed/wiki/',KEY='read-a-rest-api';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),c=t=>'<code>'+t+'</code>';
+
+/* Sample data, saved from swapi.py4e.com. People: id|name|height|mass|birth_year|gender|homeworld id */
+const people=`1|Luke Skywalker|172|77|19BBY|male|1
+2|C-3PO|167|75|112BBY|n/a|1
+3|R2-D2|96|32|33BBY|n/a|8
+4|Darth Vader|202|136|41.9BBY|male|1
+5|Leia Organa|150|49|19BBY|female|2
+6|Owen Lars|178|120|52BBY|male|1
+7|Beru Whitesun lars|165|75|47BBY|female|1
+8|R5-D4|97|32|unknown|n/a|1
+9|Biggs Darklighter|183|84|24BBY|male|1
+10|Obi-Wan Kenobi|182|77|57BBY|male|20
+11|Anakin Skywalker|188|84|41.9BBY|male|1
+12|Wilhuff Tarkin|180|unknown|64BBY|male|21
+13|Chewbacca|228|112|200BBY|male|14
+14|Han Solo|180|80|29BBY|male|22
+15|Greedo|173|74|44BBY|male|23
+16|Jabba Desilijic Tiure|175|1,358|600BBY|hermaphrodite|24
+18|Wedge Antilles|170|77|21BBY|male|22
+19|Jek Tono Porkins|180|110|unknown|male|26
+20|Yoda|66|17|896BBY|male|28
+21|Palpatine|170|75|82BBY|male|8
+82|Sly Moore|178|48|unknown|female|60
+83|Tion Medon|206|80|unknown|male|12
+84|Finn|unknown|unknown|unknown|male|28
+85|Rey|unknown|unknown|unknown|female|28
+86|Poe Dameron|unknown|unknown|unknown|male|28
+87|BB8|none|unknown|unknown|none|28
+88|Captain Phasma|none|unknown|unknown|female|28`.split('\n').map(l=>{const[i,name,height,mass,birth_year,gender,h]=l.split('|');return{id:+i,r:{name,height,mass,birth_year,gender,homeworld:B+'planets/'+h+'/',url:B+'people/'+i+'/'}}});
+/* Planets: id|name|climate|terrain|population */
+const planets=`1|Tatooine|arid|desert|200000
+2|Alderaan|temperate|grasslands, mountains|2000000000
+3|Yavin IV|temperate, tropical|jungle, rainforests|1000
+4|Hoth|frozen|tundra, ice caves, mountain ranges|unknown
+5|Dagobah|murky|swamp, jungles|unknown
+6|Bespin|temperate|gas giant|6000000
+7|Endor|temperate|forests, mountains, lakes|30000000
+8|Naboo|temperate|grassy hills, swamps, forests, mountains|4500000000
+9|Coruscant|temperate|cityscape, mountains|1000000000000
+10|Kamino|temperate|ocean|1000000000
+11|Geonosis|temperate, arid|rock, desert, mountain, barren|100000000000
+12|Utapau|temperate, arid, windy|scrublands, savanna, canyons, sinkholes|95000000
+13|Mustafar|hot|volcanoes, lava rivers, mountains, caves|20000
+14|Kashyyyk|tropical|jungle, forests, lakes, rivers|45000000
+15|Polis Massa|artificial temperate|airless asteroid|1000000
+16|Mygeeto|frigid|glaciers, mountains, ice canyons|19000000
+17|Felucia|hot, humid|fungus forests|8500000
+18|Cato Neimoidia|temperate, moist|mountains, fields, forests, rock arches|10000000
+19|Saleucami|hot|caves, desert, mountains, volcanoes|1400000000
+20|Stewjon|temperate|grass|unknown
+61|Jakku|unknown|deserts|unknown`.split('\n').map(l=>{const[i,name,climate,terrain,population]=l.split('|');return{id:+i,r:{name,climate,terrain,population,url:B+'planets/'+i+'/'}}});
+const names=['people','films','starships','vehicles','species','planets'];
+const DB={people:{rows:people,count:87,max:88,gone:[17],pages:{1:[1,10],2:[11,21],9:[82,88]},last:9,tryit:'try 1 to 21, or 82 to 88'},planets:{rows:planets,count:61,max:61,gone:[],pages:{1:[1,10],2:[11,20],7:[61,61]},last:7,tryit:'try 1 to 20, or 61'}};
+
+/* Simulated API. status 0 marks a limit of this sample, not of the real API. */
+const clean=v=>v.trim().replace(/^(https?:\/\/)?swapi\.py4e\.com\/(api(\/|$))?/i,'').replace(/^\/?(api(\/|$))?/i,'');
+function parts(v){const[a,q]=clean(v).split(/\?(.*)/s),b=a.split('/').filter(Boolean);return{res:b[0]||'',id:b.slice(1).join('/'),q:q??null,slash:/\/$/.test(a)}}
+function call(v){const p=parts(v),no=note=>({p,status:404,body:{detail:'Not found'},note}),lim=note=>({p,status:0,note}),ok=(body,note='')=>({p,status:200,body,note});
+ if(!p.res)return ok(Object.fromEntries(names.map(n=>[n,B+n+'/'])),'These are the resources that the API offers.');
+ if(!p.slash)return{p,status:301,note:'The path needs a slash at the end. Many tools follow this redirect for you, but curl doesn’t unless you ask it to.'};
+ if(!names.includes(p.res))return no('No resource has that name.');
+ const d=DB[p.res];if(!d)return lim('The real API has '+p.res+', but this sample covers only people and planets.');
+ if(p.id){if(!/^\d+$/.test(p.id))return no('A record is identified by a number.');const x=d.rows.find(x=>x.id==p.id);
+  return x?ok(x.r):+p.id>d.max||+p.id<1||d.gone.includes(+p.id)?no('No record has this ID.'):lim('The real API has this record, but the saved sample doesn’t. For '+p.res+', '+d.tryit+'.')}
+ const q=new URLSearchParams(p.q||''),s=q.get('search'),pg=q.has('page')?q.get('page'):'1',odd=[...q.keys()].find(k=>k!='search'&&k!='page');
+ if(odd!==undefined)return lim('This lesson covers two query parameters, search and page. “'+odd+'” is neither.');
+ if(s){const m=d.rows.filter(x=>x.r.name.toLowerCase().includes(s.toLowerCase()));return ok({count:m.length,next:null,previous:null,results:m.map(x=>x.r)},'This searches the '+d.rows.length+' saved '+p.res+', so the real API might find more.')}
+ if(!/^\d+$/.test(pg)||+pg<1||+pg>d.last)return no('This page doesn’t exist.');
+ const g=d.pages[pg];if(!g)return lim('The real API has page '+pg+', but the saved sample doesn’t.');
+ const u=n=>B+p.res+'/?page='+n;return ok({count:d.count,next:+pg<d.last?u(+pg+1):null,previous:+pg>1?u(+pg-1):null,results:d.rows.filter(x=>x.id>=g[0]&&x.id<=g[1]).map(x=>x.r)})}
+
+/* Judges read the request that the learner sent and return [solved, feedback]. */
+const jRecord=(res,one,id,win)=>(r,p)=>p.res==res&&p.id==id?[1,win]:p.res!=res?[0,names.includes(p.res)?'That request asks for '+p.res+'. This task needs a different resource.':'Check the resource name. Clear the path and send it to see all the names.']:!p.id?[0,'You have the right resource, but you got a list. Which '+one+' do you want?']:[0,'Right resource, wrong '+one+'. Check the ID.'];
+const jSearch=(res,name,id)=>(r,p)=>{const n=r.body?.results;return p.res!=res?[0,name+' is stored with the '+res+'. Search that resource.']:p.id?[0,'That goes straight to a record by ID. Imagine that you don’t know the ID, and search for the name instead.']:!/search=./.test(p.q||'')?[0,'This isn’t a search yet. Which query parameter filters by name?']:n?.length==1&&n[0].name==name?[1,'One match. Its '+c('url')+' field shows the ID that you didn’t know: '+id+'.']:n?.some(x=>x.name==name)?[0,name+' is in there with '+(n.length-1)+' other'+(n.length>2?'s':'')+'. Use a more specific part of the name.']:[0,name+' isn’t in these results. Try a short part of the name.']};
+const jPage=(res,last,count,win)=>(r,p)=>{const m=/page=(\d+)/.exec(p.q||'');return p.res!=res?[0,'This task is about the list of '+res+'.']:p.id?[0,'That’s one record. You need a page of the list.']:!m?[0,'This is page 1. Look at '+c('next')+' to see how to ask for another page.']:+m[1]==last?[1,win]:+m[1]>last?[0,'You went past the end. Work it out: '+count+' '+res+', with 10 on each page.']:[0,'More pages come after this one. Work out how many pages '+count+' '+res+' need.']};
+const jLink=(who,pid,plid,win)=>(r,p,s)=>{const a=s.includes('people/'+pid),b=s.includes('planets/'+plid);return a&&b?[1,win]:a?[0,'That’s '+who+'. Now find the '+c('homeworld')+' field, and request the address that it holds.']:b?[0,'That’s the right planet. Now request '+who+'’s record to see where its address comes from.']:[0,'Start with '+who+'’s record. It’s person '+pid+'.']};
+const j404=(res,one,bad,win)=>(r,p,s)=>{const a=s.includes(res+'/'+bad),b=s.some(x=>x.startsWith(res+'/')&&x!=res+'/'+bad);return a&&b?[1,win]:p.res!=res?[0,'Stay with '+res+', so that you change one thing at a time.']:a?[0,'You’ve seen the 404. Now send a request that differs only in the ID.']:b?[0,'That one works, so the base URL and resource are fine. Now request '+one+' '+bad+' to compare.']:[0,'Request one '+one+' at a time, by ID.']};
+
+/* Each skill: first question, retry question, review question, and two practice tasks.
+   Options are [text, correct, feedback]. Every wrong option stands for a common mistake. */
+const K=[
+{name:'Build a path',part:['res','id'],doc:['Getting started','SWAPI-API-Overview-Document#getting-started'],
+ re:'Read a path like a filing system. The <b>resource</b> is the drawer, such as '+c('people/')+'. The <b>ID</b> is the folder inside it.',
+ q:[['Which request returns only the record for person 5?',[[c('people/5/'),1,'The resource comes first, and then the ID. Together they point to one record.'],[c('people/?5'),0,'A question mark starts a filter on a list. To point to one record, put its ID in the path.'],[c('5/people/'),0,'The order is reversed. Go from general to specific: the collection first, and then the item in it.'],[c('people/'),0,'This returns a list of people. You still need to say which one you want.']]],
+ ['Now try planets. Which request returns only planet 3?',[[c('planets/?page=3'),0,'This asks for the third page of a list, not for planet 3.'],[c('planets/3/'),1,'The resource, and then the ID.'],[c('planet/3/'),0,'Nearly. Resource names must match exactly, and this one is plural.']]],
+ ['Which request returns only film 2?',[[c('film/2/'),0,'Nearly. Resource names are plural in this API.'],[c('films/?search=2'),0,'This searches film titles for “2”. An ID goes in the path.'],[c('films/2/'),1,'The same pattern works for every resource.']]]],
+ t:[['Get the record for planet 8, and only that record.',['Start with the name of the resource. You want a planet, not a person.','Add the ID after the resource, with a slash between them and one at the end.','Send '+c('planets/8/')+'.'],jRecord('planets','planet','8','That’s Naboo. The same pattern works for every resource in this API.')],
+ ['Get the record for person 10, and only that record.',['Which resource holds characters?','The pattern is resource, slash, ID, slash.','Send '+c('people/10/')+'.'],jRecord('people','person','10','That’s Obi-Wan Kenobi.')]]},
+{name:'Search a list',part:['q'],doc:['Search','SWAPI-API-Overview-Document#search'],
+ re:'A <b>query parameter</b> narrows a list. It follows a question mark, and has a name and a value: '+c('?search=value')+'. In this API, search matches part of a name and ignores capital letters.',
+ q:[['You want people whose name contains “sky”. Which request finds them?',[[c('people/sky/'),0,'The API reads this as a record with the ID “sky”. A filter goes after a question mark.'],[c('people/?name=sky'),0,'Good instinct: filters do go after a question mark. But this API’s documentation calls its parameter '+c('search')+'.'],[c('people/?search=sky'),1,'The question mark starts the filter, and '+c('search')+' matches any part of the name.'],[c('search/people/sky/'),0,'Search isn’t a resource here. It’s an option that you add to a resource.']]],
+ ['Which request finds planets with “tat” in the name?',[[c('planets/tat/'),0,'That puts the search word where an ID belongs.'],[c('planets/?page=tat'),0,'The question mark is right, but '+c('page')+' picks a page number.'],[c('planets/?search=tat'),1,'The resource, a question mark, the parameter name, and the value.']]],
+ ['Which request finds starships with “falcon” in the name?',[[c('starships/?search=falcon'),1,'Search works the same way on every list.'],[c('?search=falcon/starships/'),0,'The resource comes first, and the filter comes after it.'],[c('starships/falcon/'),0,'That puts the search word where an ID belongs.']]]],
+ t:[['Find R2-D2’s record without using his ID.',['Start from the list of people.','Add a question mark, and then the parameter that this API uses to search.','Send '+c('people/?search=r2')+'.'],jSearch('people','R2-D2',3)],
+ ['Find the record for the planet Hoth without using its ID.',['Start from the list of planets.','After the resource, add a question mark, the search parameter, and part of the name.','Send '+c('planets/?search=hoth')+'.'],jSearch('planets','Hoth',4)]]},
+{name:'Get every page',part:['q'],doc:['Pagination','SWAPI-API-Overview-Document#pagination'],
+ re:'Long lists arrive in <b>pages</b>. '+c('count')+' is the total, '+c('results')+' holds this page, and '+c('next')+' is the address of the page after it.',
+ q:[['You request '+c('people/')+'. The response has 10 results, and '+c('count')+' is 87. How do you get everyone?',[['The API holds only 10 people',0,'Look at '+c('count')+' again. It gives the total, which is larger than the number of results you received.'],['Follow '+c('next')+' until it’s '+c('null'),1,'Each response gives you the address of the next page. When there isn’t one, you have everything.'],['Request '+c('people/87/'),0,'That asks for one person whose ID is 87. The total isn’t an ID.'],['Send the same request nine times',0,'The same request returns the same page. Something in the request has to change.']]],
+ ['A response shows '+c('next: null')+' and a '+c('previous')+' address. What does that mean?',[['The request failed',0,'A failed request has an error status. This one worked, and has nothing after it.'],['You’re on the last page',1,'There’s a page before this one and none after it.'],['You’re on the first page',0,'It’s the other way around. On the first page, '+c('previous')+' is '+c('null')+'.']]],
+ ['A list of 61 planets arrives 10 at a time. How many pages are there?',[['6',0,'Six pages hold 60 planets. One is left over, and it needs a page of its own.'],['61',0,'That would be one planet on each page. Each page holds 10.'],['7',1,'Six full pages, and one planet on the last.']]]],
+ t:[['Send a request that returns the last page of people.',['Send '+c('people/')+' and look at '+c('next')+'. It shows how to request a page.','There are 87 people, with 10 on a page. How many pages is that?','Send '+c('people/?page=9')+'.'],jPage('people',9,87,c('next')+' is '+c('null')+', so this is the end. It holds 7 people: 8 full pages make 80, and 7 are left over.')],
+ ['Send a request that returns the last page of planets.',['Send '+c('planets/')+' and look at '+c('count')+'.','Divide the count by 10, and round up.','Send '+c('planets/?page=7')+'.'],jPage('planets',7,61,c('next')+' is '+c('null')+', and only one planet is left on this page.')]]},
+{name:'Follow a link',part:['res','id'],doc:['Follow a linked resource','SWAPI-Getting-Started#step-5-follow-a-linked-resource'],
+ re:'Records in this API <b>link</b> to each other. Instead of copying a planet’s details into every person, a person’s record holds the planet’s address. Request that address to get the details.',
+ q:[['Luke’s record has this field: '+c('homeworld: "'+B+'planets/1/"')+'. What is it?',[['A web page about his planet',0,'It looks like one, but the '+c('/api/')+' in it is a clue. It returns data, not a page to read.'],['The name of his planet, in code',0,'It isn’t a code to decode. Look at its shape: it’s the same as the requests you’ve been sending.'],['The address of another record',1,'You can request it like any other address, and get the planet’s details.'],['A mistake in the data',0,'It’s deliberate. Many APIs point to related records this way.']]],
+ ['You need the climate on Leia’s home planet. You already have her record. What’s next?',[['Request the address in '+c('homeworld'),1,'The climate belongs to the planet, so it’s in the planet’s record.'],['Search people for “climate”',0,'Search looks at names, and climate isn’t a person’s name.'],['Request '+c('people/5/climate/'),0,'Climate isn’t part of a person’s record. It belongs to the planet.']]],
+ ['A film’s '+c('characters')+' field holds a list of addresses. How do you get the characters’ names?',[['Request '+c('films/1/names/'),0,'Films don’t have a names path. The addresses in the list are what you need.'],['Request each address in the list',1,'Each one returns a person’s record, with the name in it.'],['Read the names from the addresses',0,'The addresses contain IDs, not names.']]]],
+ t:[['What’s the climate on Luke Skywalker’s home planet? Luke is person 1. Find out with two requests.',['Send '+c('people/1/')+' first.','Copy the address in '+c('homeworld')+' into the path field. You can paste all of it.','Send '+c('people/1/')+', and then '+c('planets/1/')+'.'],jLink('Luke',1,1,'It’s arid. Luke’s record gave you the address, and your second request followed it.')],
+ ['What’s the terrain on Obi-Wan Kenobi’s home planet? Obi-Wan is person 10. Find out with two requests.',['Get Obi-Wan’s record first.','The '+c('homeworld')+' field holds the next address.','Send '+c('people/10/')+', and then '+c('planets/20/')+'.'],jLink('Obi-Wan',10,20,'It’s grass. You followed a link from a person to a planet.')]]},
+{name:'Diagnose a 404',part:['base','res','id'],doc:['404 errors','SWAPI-API-Overview-Document#404-errors'],
+ re:'A <b>404</b> means that the server answered but found nothing at that address. Check it from left to right: the base URL, then the resource, and then the ID.',
+ q:[[c('https://swapi.py4e.com/people/1/')+' returns 404 Not Found. What should you check first?',[['The API key',0,'This API doesn’t use keys. A missing key also usually returns a 401 or 403, not a 404.'],['The base URL',1,'It should end in '+c('/api/')+'. When every request returns a 404, start there.'],['The daily request limit',0,'This API has a limit, but going over it returns a 429. A 404 is about the address.'],['Whether Luke was deleted',0,'Rule out the simpler cause first. Compare the address with the one in the blue diagram.']]],
+ [c(B+'peeple/1/')+' returns 404. What’s wrong?',[['The resource name',1,'The base URL is right, so move one step along. It should be '+c('people')+'.'],['The base URL',0,'Compare it with the blue diagram. This one is correct, so check the next part.'],['The ID',0,'Person 1 exists. Check from left to right, and you find the problem before you reach the ID.']]],
+ [c('people/1/')+' works, but '+c('people/0/')+' returns 404. What’s wrong?',[['The resource name',0,'The same name works in the first request, so it can’t be the problem.'],['The base URL',0,'Both requests use the same base URL, and one of them works.'],['The ID',1,'It’s the only part that differs between the two requests.']]]],
+ t:[['Person 17 returns 404. Is the whole address broken, or only that ID? Find out with two requests.',['First, see the failure for yourself: request person 17.','Now change one thing only. If a neighboring ID works, the base URL and resource are fine.','Send '+c('people/17/')+', and then '+c('people/18/')+'.'],j404('people','person','17','Only the ID is at fault. This API doesn’t use ID 17, which is why its 87 people have IDs that go up to 88.')],
+ ['Planet 99 returns 404. Is the whole address broken, or only that ID? Find out with two requests.',['See the failure first: request planet 99.','Then change only the ID, to a planet that you know exists.','Send '+c('planets/99/')+', and then '+c('planets/1/')+'.'],j404('planets','planet','99','Only the ID is at fault. There are 61 planets, so 99 is past the end.')]]}];
+const F=[['Chewbacca','people/13','planets/14','45000000','45,000,000'],['Palpatine','people/21','planets/8','4500000000','4,500,000,000'],['Tion Medon','people/83','planets/12','95000000','95,000,000']];
+
+const N=K.length,blank=()=>({help:false,done:false,hints:0,rev:false});
+const fresh=()=>({v:2,k:0,phase:'check',pick:null,queue:[...K.keys()],st:K.map(blank),msg:null,seen:[],log:[],hist:[],sent:null,path:'people/',fin:{n:0,sent:0,best:null,ans:'',msg:null}});
+let S=fresh(),at=0,copied='';
+const log=t=>S.log.push('<b>'+(S.phase=='final'?'Final challenge':K[S.k].name)+':</b> '+t);
+const quizOf=()=>K[S.k].q[S.phase=='retry'?1:S.st[S.k].rev?2:0],taskOf=()=>K[S.k].t[S.st[S.k].rev?1:0];
+
+function figure(){const p=parts($('path').value),on=S.phase=='end'||S.phase=='final'?[]:K[S.k].part;
+ const L=[['base',B,'Base URL','The same for every request.'],['res',p.res?p.res+(p.id||p.slash?'/':''):'','Resource',names.includes(p.res)?'The collection you want.':'Not a name that this API uses.'],['id',p.id?p.id+(p.slash?'/':''):'','ID','One item in the collection.'],['q',p.q!=null?'?'+p.q:'','Query','Filters a list or picks a page.']].filter(x=>x[1]);
+ $('url').innerHTML=L.map(x=>`<div class="${on.includes(x[0])?'on':''}"><span class="seg">${esc(x[1])}</span><div class="call"><b>${x[2]}</b>${x[3]}</div></div>`).join('')}
+function answer(){const r=S.sent==null?null:call(S.sent),s=$('status');s.className=r&&r.status>=300?'bad':'';
+ s.textContent=!r?'':{0:'Not in this sample',200:'200 OK',301:'301 Moved Permanently',404:'404 Not Found'}[r.status];
+ $('body').textContent=r&&r.body?JSON.stringify(r.body,null,2):'';$('note').textContent=r?r.note:'Type a path and send it. The diagram takes your request apart as you type. Press the up arrow key for earlier requests.'}
+function quiz(q,title){const x=S.pick;return `<h2 tabindex="-1">${title}</h2><p>${q[0]}</p><div class="opts">${q[1].map((a,i)=>{const m=x==null?'':a[1]?'right':i==x?'wrong':'';return `<button data-a="${i}" class="${m}" ${x==null?'':'disabled'}><span>${a[0]}</span>${m?`<small>${m=='right'?(i==x?'Correct':'Correct answer'):'Your answer'}</small>`:''}</button>`}).join('')}</div>`}
+const doc=k=>`<p>From the documentation: <a href="${W+k.doc[1]}">${k.doc[0]}</a></p>`;
+const lastSkill=()=>S.queue.indexOf(S.k)==S.queue.length-1;
+function task(){const k=K[S.k],s=S.st[S.k];let h='';
+ if(S.phase=='check'||S.phase=='retry'){const first=S.phase=='check',q=quizOf();h=quiz(q,k.name+(s.rev&&first?': review':''));
+  if(S.pick!=null){const a=q[1][S.pick];h+=`<div class="say"><p>${a[2]}</p>${a[1]?'':(first?`<p>${k.re}</p>`:'')+doc(k)}</div><button class="go" data-n="${a[1]||!first?'task':'retry'}">${a[1]||!first?'Try it yourself':'Try a new question'}</button>`}}
+ if(S.phase=='task'){const t=taskOf();h=`<h2 tabindex="-1">${k.name}: your turn</h2><p>${t[0]}</p>`;
+  if(s.hints)h+=`<ol class="hints">${t[1].slice(0,s.hints).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  if(S.msg)h+=`<div class="say"><p>${S.msg}</p></div>`;
+  h+='<div class="row">'+(s.done?`<button class="go" data-n="next">${!lastSkill()?'Next skill':S.fin.best?'See your results':'Final challenge'}</button>`:s.hints<3?`<button data-n="hint">Show ${s.hints?'another':'a'} hint</button>`:'')+'</div>';
+  if(!s.done&&!S.msg&&!s.hints)h+='<p style="margin-top:14px;color:var(--soft)">Use the request console to send your answer.</p>'}
+ if(S.phase=='final'){const f=F[S.fin.n%F.length];h=`<h2 tabindex="-1">Final challenge</h2><p>What’s the population of ${f[0]}’s home planet?</p><p>You don’t have an ID this time, and there are no hints. Use the console as often as you need to, and then enter the number.</p><form id="af"><label for="ans">Population</label><div class="ans"><input id="ans" inputmode="numeric" autocomplete="off" value="${esc(S.fin.ans)}"><button class="go">Check answer</button></div></form>${S.fin.msg?`<div class="say"><p>${S.fin.msg}</p></div>`:''}`}
+ if(S.phase=='end'){const w=S.st.flatMap((x,i)=>x.help?[i]:[]),n=N-w.length;
+  h=`<h2 tabindex="-1">You finished the final challenge${w.length?'':', with every skill on your own'}</h2><p>${S.fin.best?`It took you ${S.fin.best} request${S.fin.best>1?'s':''}. The shortest route is two: search for the name, and then follow the ${c('homeworld')} link.`:''}</p><ul class="res">${K.map((x,i)=>`<li><b>${x.name}</b><span class="${S.st[i].help?'sup':'own'}">${S.st[i].help?'With help':'On your own'}</span></li>`).join('')}</ul><div class="row">${w.length?`<button class="go" data-n="review">Review ${w.length==1?'one skill':w.length+' skills'}</button>`:''}<button data-n="another">Try another challenge</button><button data-n="copy">${copied||'Copy results'}</button></div>`}
+ $('task').innerHTML=h}
+function steps(){$('steps').innerHTML=K.map((k,i)=>{const s=S.st[i],now=S.k==i&&!['end','final'].includes(S.phase);return `<li class="${now?'now':s.done?'done':''}" ${now?'aria-current="step"':''}><b>${k.name}</b>${now?'Now':s.done?(s.help?'With help':'On your own'):'To do'}</li>`}).join('')+`<li class="${S.phase=='final'?'now':S.fin.best?'done':''}" ${S.phase=='final'?'aria-current="step"':''}><b>Final challenge</b>${S.phase=='final'?'Now':S.fin.best?'Solved':'To do'}</li>`}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function draw(){steps();figure();task();answer();$('log').innerHTML=S.log.length?S.log.map(x=>`<li>${x}</li>`).join(''):'<li>Answer the first question, and each decision that the lesson makes appears here.</li>';$('over').hidden=!S.log.length;save()}
+function go(k){S.k=k;S.phase='check';S.pick=null;S.msg=null;S.seen=[]}
+function final(){S.phase='final';S.fin.sent=0;S.fin.msg=null;S.fin.ans='';S.seen=[]}
+const head=()=>$('task').querySelector('h2').focus();
+$('task').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=S.st[S.k];
+ if(b.dataset.a!=null){S.pick=+b.dataset.a;const first=S.phase=='check',ok=quizOf()[1][S.pick][1];
+  if(!ok)s.help=true;
+  log(first?(ok?'right the first time, so the refresher was skipped.':'a wrong answer brought matching feedback, a refresher, and a new question.'):(ok?'right on the second question, so practice came next.':'the second question was also missed, so practice opened with a hint.'));
+  if(!first&&!ok)s.hints=1;draw();$('task').querySelector('[data-n]').focus();return}
+ const n=b.dataset.n;if(!n)return;
+ if(n=='copy'){const t='Read a REST API: my results\n'+K.map((k,i)=>'- '+k.name+': '+(S.st[i].help?'with help':'on my own')).join('\n')+'\n- Final challenge: solved in '+S.fin.best+' requests';
+  try{await navigator.clipboard.writeText(t);copied='Copied'}catch{copied='Copying is blocked here'}task();$('task').querySelector('[data-n=copy]').focus();copied='';return}
+ if(n=='retry'||n=='task'){S.phase=n;S.pick=null;S.msg=null}
+ if(n=='hint'){s.hints++;s.help=true;log('hint '+s.hints+' of 3 was shown.');draw();($('task').querySelector('[data-n]')||$('path')).focus();return}
+ if(n=='next'){if(!lastSkill())go(S.queue[S.queue.indexOf(S.k)+1]);else if(S.fin.best)S.phase='end';else final()}
+ if(n=='review'){S.queue=S.st.flatMap((x,i)=>x.help?[i]:[]);S.queue.forEach(i=>S.st[i]={...blank(),rev:true});go(S.queue[0]);S.log.push('Review started, with new questions for only the skills that needed help.')}
+ if(n=='another'){S.fin.n++;final()}
+ draw();head()});
+$('task').addEventListener('input',e=>{if(e.target.id=='ans'){S.fin.ans=e.target.value;save()}});
+$('task').addEventListener('submit',e=>{e.preventDefault();const f=F[S.fin.n%F.length],v=S.fin.ans.replace(/[\s,._]/g,'');
+ if(v!=f[3])S.fin.msg=!v?'Enter a number first.':S.seen.includes(f[2])?'You’ve requested the right planet. Check its '+c('population')+' field again, and count the zeros.':'Not yet. Find '+f[0]+' first, and then see where the record leads you.';
+ else if(!S.seen.includes(f[2]))S.fin.msg='That’s the right number. Now show where it comes from: request the planet’s record in the console, and check again.';
+ else{S.fin.best=S.fin.sent;log('solved in '+S.fin.sent+' requests, without hints.');S.phase='end'}
+ draw();S.phase=='end'?head():$('ans').focus()});
+$('f').addEventListener('submit',e=>{e.preventDefault();S.sent=S.path=$('path').value;if(S.hist.at(-1)!=S.sent)S.hist.push(S.sent);at=S.hist.length;
+ const r=call(S.sent),p=r.p,s=S.st[S.k];if(p.id&&[200,404].includes(r.status))S.seen.push(p.res+'/'+p.id);
+ if(S.phase=='final'){S.fin.sent++;S.fin.msg=null}
+ if(S.phase=='task'&&!s.done){if(r.status==301)S.msg='The path is missing its final slash, so the API redirected your request. Add the slash and send it again.';
+  else{const[ok,m]=taskOf()[2](r,p,S.seen);S.msg=m;if(ok){s.done=true;log(s.help?'solved in practice, with help.':'solved in practice, without help.')}}}
+ draw()});
+$('path').addEventListener('input',()=>{S.path=$('path').value;figure()});
+$('path').addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(!d||!S.hist.length)return;e.preventDefault();at=Math.max(0,Math.min(S.hist.length-1,at+d));$('path').value=S.path=S.hist[at];figure()});
+$('clear').addEventListener('click',()=>{$('path').value=S.path='';S.sent=null;figure();answer();$('path').focus()});
+$('restart').addEventListener('click',()=>{S=fresh();at=0;$('path').value=S.path;draw();head()});
+const good=d=>d&&d.v==2&&d.st?.length==N&&d.fin,hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}S=good(d)?d:good(l)?l:S;at=S.hist.length;$('path').value=S.path;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
